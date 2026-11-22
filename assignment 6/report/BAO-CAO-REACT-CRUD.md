@@ -16,6 +16,8 @@
 
 ## 2. Sơ đồ Component Tree
 
+![Sơ đồ Component Tree](component-tree.png)
+
 App
 ├── Header (totalUsers)
 ├── AddUser (newUser, editingId, onNewUserChange, onSubmit, onCancel)
@@ -26,6 +28,8 @@ App
 Luồng hiển thị chính là: App giữ dữ liệu và hàm xử lý → truyền props xuống component con → component con phát sinh sự kiện → gọi callback để cập nhật state tại App.
 
 ## 3. Sơ đồ luồng dữ liệu — State Lifting
+
+![Sơ đồ State Lifting](state-lifting.png)
 
 Người dùng nhập từ khóa
         │
