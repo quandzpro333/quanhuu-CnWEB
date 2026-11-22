@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Báo cáo React CRUD — Assignment 6</title>
+  <style>
+    @page { size: A4; margin: 2cm; }
+    body { font-family: Arial, sans-serif; color: #1d2933; line-height: 1.55; max-width: 900px; margin: 36px auto; padding: 0 28px; }
+    h1 { color: #17353b; font-size: 26px; text-align: center; margin-bottom: 8px; }
+    h2 { color: #16766c; border-bottom: 2px solid #d7eee9; padding-bottom: 6px; margin-top: 30px; }
+    h3 { color: #315a58; }
+    .meta { text-align: center; color: #667879; margin-bottom: 30px; }
+    .diagram { border: 1px solid #d7e5e2; border-radius: 12px; background: #f8fbfa; padding: 18px; text-align: center; }
+    svg { max-width: 100%; height: auto; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 24px; font-size: 13px; }
+    th { background: #17353b; color: white; text-align: left; }
+    th, td { border: 1px solid #d6e2e0; padding: 8px; vertical-align: top; }
+    tr:nth-child(even) { background: #f5faf9; }
+    code, pre { font-family: Consolas, monospace; }
+    pre { background: #f1f5f4; border-left: 4px solid #3a9e90; padding: 12px; white-space: pre-wrap; }
+    .cover-note { background: #e8f5f1; border-radius: 10px; padding: 14px 18px; }
+  </style>
+</head>
+<body>
+  <h1>BÁO CÁO BÀI TẬP<br />XÂY DỰNG ỨNG DỤNG CRUD ĐƠN GIẢN VỚI REACT</h1>
+  <p class="meta"><b>Assignment 6</b><br />Nguyễn Hữu Quân — 20235198</p>
+  <div class="cover-note"><b>Kết quả:</b> Ứng dụng quản lý người dùng có thêm, hiển thị, tìm kiếm, chỉnh sửa và xóa; được tổ chức bằng React component và state lifting.</div>
+
+  <h2>1. Sơ đồ Component Tree</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 760 370" role="img" aria-label="Sơ đồ cây component">
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4d7772" /></marker></defs>
+      <g font-family="Arial" text-anchor="middle"><rect x="310" y="18" width="140" height="48" rx="10" fill="#17353b"/><text x="380" y="48" fill="white" font-weight="bold">App</text>
+      <path d="M380 66 L380 105 M380 105 L112 105 L112 145 M380 105 L285 105 L285 145 M380 105 L475 105 L475 145 M380 105 L648 105 L648 145" stroke="#4d7772" fill="none" marker-end="url(#arrow)"/>
+      <rect x="40" y="145" width="145" height="48" rx="10" fill="#d8eee9"/><text x="112" y="175" fill="#17353b">Header</text>
+      <rect x="208" y="145" width="155" height="48" rx="10" fill="#d8eee9"/><text x="285" y="175" fill="#17353b">AddUser</text>
+      <rect x="398" y="145" width="155" height="48" rx="10" fill="#d8eee9"/><text x="475" y="175" fill="#17353b">SearchForm</text>
+      <rect x="575" y="145" width="145" height="48" rx="10" fill="#d8eee9"/><text x="648" y="175" fill="#17353b">UserList</text>
+      <path d="M648 193 L648 250" stroke="#4d7772" fill="none" marker-end="url(#arrow)"/><rect x="575" y="250" width="145" height="48" rx="10" fill="#fff0d7"/><text x="648" y="280" fill="#17353b">UserItem</text></g>
+    </svg>
+  </div>
+  <p>App quản lý state và callback; component con nhận props để hiển thị hoặc gửi sự kiện ngược lên App.</p>
+
+  <h2>2. Sơ đồ luồng dữ liệu — State Lifting</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 760 390" role="img" aria-label="Sơ đồ luồng dữ liệu state lifting">
+      <defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4d7772" /></marker></defs>
+      <g font-family="Arial" text-anchor="middle"><rect x="280" y="18" width="200" height="55" rx="10" fill="#17353b"/><text x="380" y="41" fill="white" font-weight="bold">App</text><text x="380" y="61" fill="#bce3dc" font-size="12">kw · newUser · users</text>
+      <rect x="35" y="125" width="180" height="50" rx="10" fill="#d8eee9"/><text x="125" y="155" fill="#17353b">SearchForm</text><rect x="545" y="125" width="180" height="50" rx="10" fill="#d8eee9"/><text x="635" y="155" fill="#17353b">AddUser</text>
+      <path d="M280 60 C220 80 160 95 125 125" stroke="#4d7772" fill="none" marker-end="url(#arrow2)"/><path d="M480 60 C545 80 600 95 635 125" stroke="#4d7772" fill="none" marker-end="url(#arrow2)"/>
+      <text x="140" y="97" fill="#16766c" font-size="12">kw + onKeywordChange</text><text x="620" y="97" fill="#16766c" font-size="12">newUser + callbacks</text>
+      <path d="M125 175 C165 205 220 218 280 230" stroke="#d07a54" fill="none" marker-end="url(#arrow2)"/><path d="M635 175 C590 205 535 218 480 230" stroke="#d07a54" fill="none" marker-end="url(#arrow2)"/>
+      <text x="205" y="211" fill="#b05e3c" font-size="12">setKw(value)</text><text x="555" y="211" fill="#b05e3c" font-size="12">setNewUser(value)</text>
+      <rect x="275" y="230" width="210" height="52" rx="10" fill="#fff0d7"/><text x="380" y="252" fill="#17353b" font-weight="bold">filteredUsers</text><text x="380" y="270" fill="#526269" font-size="12">lọc users theo kw</text>
+      <path d="M380 282 L380 335" stroke="#4d7772" fill="none" marker-end="url(#arrow2)"/><rect x="270" y="335" width="220" height="38" rx="10" fill="#d8eee9"/><text x="380" y="359" fill="#17353b">UserList / UserItem</text></g>
+    </svg>
+  </div>
+  <p><b>kw:</b> SearchForm chỉ nhập từ khóa, còn App cần dùng từ khóa để tính filteredUsers và truyền danh sách sang UserList. <b>newUser:</b> AddUser quản lý giao diện form, còn App cần dữ liệu để thêm/cập nhật vào mảng users. Đặt state ở App tạo một nguồn dữ liệu duy nhất, giúp các component phối hợp qua props và callback.</p>
+
+  <h2>3. Bảng Props</h2>
+  <table><thead><tr><th>Component</th><th>Prop</th><th>Kiểu</th><th>Mục đích</th></tr></thead><tbody>
+    <tr><td>Header</td><td>totalUsers</td><td>number</td><td>Hiển thị tổng số người dùng.</td></tr>
+    <tr><td>AddUser</td><td>newUser</td><td>object</td><td>Dữ liệu form hiện tại.</td></tr>
+    <tr><td>AddUser</td><td>editingId</td><td>number | null</td><td>Phân biệt thêm mới và chỉnh sửa.</td></tr>
+    <tr><td>AddUser</td><td>onNewUserChange</td><td>function</td><td>Cập nhật giá trị input tại App.</td></tr>
+    <tr><td>AddUser</td><td>onSubmit / onCancel</td><td>function</td><td>Lưu hoặc hủy thao tác form.</td></tr>
+    <tr><td>SearchForm</td><td>kw</td><td>string</td><td>Giá trị từ khóa hiện tại.</td></tr>
+    <tr><td>SearchForm</td><td>onKeywordChange</td><td>function</td><td>Gửi từ khóa mới lên App.</td></tr>
+    <tr><td>UserList</td><td>users / keyword</td><td>array / string</td><td>Danh sách lọc và nhãn từ khóa.</td></tr>
+    <tr><td>UserList</td><td>onEdit / onDelete</td><td>function</td><td>Callback sửa hoặc xóa.</td></tr>
+    <tr><td>UserItem</td><td>user</td><td>object</td><td>Dữ liệu một người dùng.</td></tr>
+    <tr><td>UserItem</td><td>onEdit / onDelete</td><td>function</td><td>Thực hiện callback cho user hiện tại.</td></tr>
+  </tbody></table>
+
+  <h2>4. Lỗi/Warning và cách sửa</h2>
+  <h3>Warning: Each child in a list should have a unique “key” prop.</h3>
+  <p>Khi dùng users.map() để render UserItem, ban đầu chưa truyền định danh duy nhất. React vẫn render được nhưng không theo dõi tối ưu từng phần tử khi thêm, sửa hoặc xóa.</p>
+  <p>Đã sửa bằng cách thêm key theo id:</p>
+  <pre>{users.map((user) =&gt; (
+  &lt;UserItem key={user.id} user={user} onEdit={onEdit} onDelete={onDelete} /&gt;
+))}</pre>
+  <p>Sau khi thêm key={user.id}, cảnh báo không còn xuất hiện và việc cập nhật danh sách hoạt động ổn định.</p>
+
+  <h2>5. Địa chỉ triển khai</h2>
+  <p>Ứng dụng được triển khai độc lập dưới đường dẫn phụ của website cá nhân để không ảnh hưởng đến trang chủ.</p>
+  <p><b>Link ứng dụng:</b> https://chacha.id.vn/assignment-6/</p>
+  <p>File Excel nộp bài có thể gắn trực tiếp đường dẫn trên. Cấu hình Vite sử dụng base path /assignment-6/ để các file JavaScript, CSS và tài nguyên được nạp đúng khi chạy dưới thư mục con.</p>
+
+  <h2>6. Kết luận</h2>
+  <p>Ứng dụng hoàn thành các thao tác CRUD cơ bản, có component tree rõ ràng và áp dụng state lifting đúng chỗ. Cấu trúc có thể mở rộng thêm API hoặc localStorage.</p>
+</body>
+</html>

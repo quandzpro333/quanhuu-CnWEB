@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root { font-family: 'DM Sans', sans-serif; color: #18232d; background: #f3f6f6; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.app-shell { min-height: 100vh; background: radial-gradient(circle at 75% 0%, #d7f0ea 0, #f3f6f6 32rem); }
+.topbar { height: 72px; display: flex; justify-content: space-between; align-items: center; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: .12em; font-size: 14px; }
+.brand-mark { width: 36px; height: 36px; display: grid; place-items: center; color: #fff; background: #16766c; border-radius: 11px; }
+.topbar-count { color: #607078; font-size: 13px; }
+.container { max-width: 1124px; margin: 0 auto; padding: 52px 28px 72px; }
+.hero-card { display: flex; align-items: end; justify-content: space-between; padding: 38px 42px; border-radius: 26px; color: #fff; background: #17353b; box-shadow: 0 18px 45px rgba(20, 59, 61, .13); }
+.eyebrow { margin: 0 0 11px; color: #4ca99d; font-size: 11px; font-weight: 700; letter-spacing: .15em; }
+.hero-card .eyebrow { color: #8bd4c9; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin-bottom: 12px; font: 700 clamp(29px, 4vw, 46px)/1.1 'Space Grotesk', sans-serif; letter-spacing: -.04em; }
+.hero-description { margin: 0; color: #bfd4d1; font-size: 15px; }
+.hero-stat { display: flex; flex-direction: column; align-items: end; padding-left: 24px; }
+.stat-number { font: 700 42px/1 'Space Grotesk', sans-serif; color: #a7e6da; }
+.stat-label { margin-top: 7px; color: #b4c9c7; font-size: 12px; }
+.workspace-grid { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.4fr); gap: 22px; margin-top: 22px; align-items: start; }
+.card, .search-card, .user-list { background: #fff; border: 1px solid #e0e9e7; border-radius: 20px; box-shadow: 0 8px 25px rgba(26, 57, 58, .04); }
+.card, .search-card { padding: 25px; }
+.section-heading { display: flex; align-items: start; justify-content: space-between; margin-bottom: 24px; }
+h2 { margin: 0; font: 600 21px/1.2 'Space Grotesk', sans-serif; letter-spacing: -.03em; }
+.heading-icon { color: #16766c; }
+.user-form label { display: block; margin: 15px 0 7px; color: #526269; font-size: 12px; font-weight: 600; }
+.user-form input, .user-form select, .search-input-wrap { width: 100%; height: 44px; border: 1px solid #d8e2e0; border-radius: 10px; background: #fbfdfd; color: #18232d; outline: none; transition: border-color .2s, box-shadow .2s; }
+.user-form input, .user-form select { padding: 0 13px; }
+.user-form input:focus, .user-form select:focus, .search-input-wrap:focus-within { border-color: #3a9e90; box-shadow: 0 0 0 3px rgba(58, 158, 144, .13); }
+.form-actions { display: flex; gap: 9px; margin-top: 23px; }
+.primary-button, .secondary-button { min-height: 42px; border: 0; border-radius: 10px; padding: 0 15px; font-weight: 600; font-size: 13px; }
+.primary-button { flex: 1; color: #fff; background: #16766c; }
+.primary-button:hover { background: #0e655c; }
+.secondary-button { color: #48615f; background: #edf4f2; }
+.message { margin: 12px 4px 0; color: #16766c; font-size: 12px; }
+.search-card { margin-bottom: 14px; }
+.search-card .section-heading { margin-bottom: 17px; }
+.search-input-wrap { display: flex; align-items: center; gap: 10px; padding: 0 13px; color: #8a9a9a; }
+.search-input-wrap input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #18232d; }
+.clear-button { display: grid; place-items: center; padding: 3px; border: 0; color: #768b8c; background: transparent; }
+.user-list { overflow: hidden; }
+.list-header { min-height: 59px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #e5edeb; color: #667879; font-size: 12px; font-weight: 600; }
+.filter-pill { max-width: 55%; overflow: hidden; padding: 6px 10px; border-radius: 50px; color: #16766c; background: #e8f5f1; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.user-items { padding: 7px 20px; }
+.user-item { display: flex; align-items: center; gap: 13px; padding: 16px 0; border-bottom: 1px solid #eef2f1; }
+.user-item:last-child { border-bottom: 0; }
+.avatar { flex: 0 0 39px; width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px; color: #166b61; background: #d8eee9; font-size: 12px; font-weight: 700; }
+.user-info { min-width: 0; flex: 1; }
+.user-info h3 { margin: 0 0 4px; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.user-info p { display: flex; align-items: center; gap: 5px; margin: 0; overflow: hidden; color: #809091; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.role-badge { padding: 6px 9px; border-radius: 7px; color: #617372; background: #f0f4f3; font-size: 11px; white-space: nowrap; }
+.item-actions { display: flex; gap: 4px; }
+.icon-button { width: 31px; height: 31px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; }
+.icon-button.edit { color: #16766c; }
+.icon-button.delete { color: #bf7770; }
+.icon-button:hover { background: #edf5f3; }
+.icon-button.delete:hover { background: #fff0ee; }
+.empty-state { display: grid; place-items: center; padding: 54px 20px; color: #8a9a9a; text-align: center; }
+.empty-state svg { color: #a9bfbb; }
+.empty-state h3 { margin: 14px 0 5px; color: #526269; font-size: 15px; }
+.empty-state p { margin: 0; font-size: 12px; }
+.footer { padding: 0 28px 30px; color: #91a0a0; text-align: center; font-size: 12px; }
+@media (max-width: 760px) { .topbar { padding: 0 20px; } .container { padding: 30px 16px 55px; } .hero-card { align-items: start; flex-direction: column; gap: 26px; padding: 28px 25px; } .hero-stat { align-items: start; padding-left: 0; } .workspace-grid { grid-template-columns: 1fr; } .user-item { gap: 9px; } .role-badge { display: none; } }
