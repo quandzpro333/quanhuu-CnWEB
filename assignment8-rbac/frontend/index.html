@@ -177,6 +177,27 @@
       cursor: pointer;
     }
     .check input { width: auto; margin-top: 3px; }
+    .perm-group {
+      border: 1px solid #eee;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .perm-group-title {
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 4px;
+    }
+    @media (max-width: 768px) {
+      .container { margin: 8px; padding: 12px; }
+      h1 { font-size: 18px; }
+      th, td { padding: 8px 6px; font-size: 13px; }
+      .muted { font-size: 12px; }
+      .modal-content { width: 95%; padding: 14px; }
+      button, .tabs button { min-width: 44px; min-height: 44px; font-size: 13px; }
+    }
   </style>
 </head>
 <body>
@@ -856,6 +877,321 @@
       );
     }
 
+    const ROLE_CODE_RE = /^[a-z][a-z0-9-]{2,49}$/;
+
+    function RoleModal({ role, catalog, me, notify, reloadMe, onClose, onSaved }) {
+      const isNew = !role;
+      const [form, setForm] = useState({
+        code: role?.code || "",
+        name: role?.name || "",
+        description: role?.description || "",
+        permissions: role ? [...role.permissions] : [],
+      });
+      const [errors, setErrors] = useState({});
+      const [saving, setSaving] = useState(false);
+
+      const groups = catalog.reduce(
+        (acc, p) => ({ ...acc, [p.resource]: [...(acc[p.resource] || []), p] }),
+        {}
+      );
+
+      const togglePerm = (code) => {
+        setForm((prev) => ({
+          ...prev,
+          permissions: prev.permissions.includes(code)
+            ? prev.permissions.filter((p) => p !== code)
+            : [...prev.permissions, code],
+        }));
+      };
+
+      const validate = () => {
+        const e = {};
+        if (isNew && !ROLE_CODE_RE.test(form.code.trim())) {
+          e.code = "Mã vai trò: 3–50 ký tự chữ thường, số, gạch nối, bắt đầu bằng chữ";
+        }
+        const nameTrim = form.name.trim();
+        if (nameTrim.length < 2 || nameTrim.length > 100) {
+          e.name = "Tên vai trò phải từ 2 đến 100 ký tự";
+        }
+        setErrors(e);
+        return Object.keys(e).length === 0;
+      };
+
+      const handleSubmit = async (ev) => {
+        ev.preventDefault();
+        if (!validate()) return;
+        const cleanName = form.name.trim();
+        const cleanDesc = form.description.trim() || null;
+
+        setSaving(true);
+        try {
+          if (isNew) {
+            await api.post("/roles", {
+              code: form.code.trim(),
+              name: cleanName,
+              description: cleanDesc,
+              permissions: form.permissions,
+            });
+          } else {
+            const patchBody = {};
+            if (cleanName !== role.name) patchBody.name = cleanName;
+            if (cleanDesc !== (role.description ?? null)) patchBody.description = cleanDesc;
+            if (Object.keys(patchBody).length) {
+              await api.patch(`/roles/${role.id}`, patchBody);
+            }
+
+            const permsChanged =
+              form.permissions.length !== role.permissions.length ||
+              form.permissions.some((p) => !role.permissions.includes(p));
+            if (!role.isSystem && permsChanged) {
+              await api.put(`/roles/${role.id}/permissions`, {
+                permissions: form.permissions,
+              });
+            }
+          }
+          await reloadMe();
+          notify("success", isNew ? "Tạo vai trò thành công." : "Cập nhật vai trò thành công.");
+          onSaved();
+        } catch (err) {
+          const fieldErrors = {};
+          (err.details || []).forEach((d) => {
+            if (d.field) fieldErrors[d.field] = d.message;
+          });
+          if (err.code === "ROLE_CODE_EXISTS") fieldErrors.code = err.message;
+          setErrors(fieldErrors);
+          if (!Object.keys(fieldErrors).length) notify("error", err.message);
+          if (err.status === 403) reloadMe();
+        } finally {
+          setSaving(false);
+        }
+      };
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>{isNew ? "Thêm vai trò" : `Sửa vai trò (${role.code})`}</h3>
+              <button type="button" onClick={onClose}>
+                X
+              </button>
+            </div>
+            <form onSubmit={handleSubmit}>
+              {isNew && (
+                <>
+                  <label>Mã vai trò *</label>
+                  <input
+                    placeholder="vd: tro-giang"
+                    value={form.code}
+                    onChange={(e) => setForm({ ...form, code: e.target.value })}
+                  />
+                  {errors.code && <p className="error">{errors.code}</p>}
+                </>
+              )}
+
+              <label>Tên vai trò *</label>
+              <input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+              {errors.name && <p className="error">{errors.name}</p>}
+
+              <label>Mô tả</label>
+              <input
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              />
+
+              <label>
+                Bộ quyền
+                {role?.isSystem && (
+                  <span className="muted"> (vai trò hệ thống — không thể đổi quyền)</span>
+                )}
+              </label>
+              {Object.keys(groups).length === 0 ? (
+                <p className="muted">
+                  {can(me, "permissions:read")
+                    ? "Đang tải danh mục quyền…"
+                    : "Bạn không có quyền xem danh mục quyền (permissions:read)."}
+                </p>
+              ) : (
+                Object.entries(groups).map(([resource, perms]) => (
+                  <div key={resource} className="perm-group">
+                    <div className="perm-group-title">{resource}</div>
+                    {perms.map((p) => {
+                      const unowned = !me.permissions.includes(p.code);
+                      const disabled = !!role?.isSystem || unowned;
+                      return (
+                        <label key={p.code} className="check">
+                          <input
+                            type="checkbox"
+                            checked={form.permissions.includes(p.code)}
+                            disabled={disabled}
+                            onChange={() => togglePerm(p.code)}
+                          />
+                          <span>
+                            <code>{p.code}</code> — {p.description}
+                            {unowned && !role?.isSystem && (
+                              <span className="muted"> (vượt quyền)</span>
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                ))
+              )}
+
+              <div className="modal-actions">
+                <button className="primary" type="submit" disabled={saving}>
+                  {saving ? "Đang lưu…" : "Lưu"}
+                </button>
+                <button type="button" onClick={onClose}>
+                  Hủy
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function RolesPage({ me, notify, reloadMe }) {
+      const [roles, setRoles] = useState([]);
+      const [catalog, setCatalog] = useState([]);
+      const [editing, setEditing] = useState(undefined);
+
+      const handleError = useCallback(
+        (err, onNotFound) => {
+          notify("error", err.message);
+          if (err.status === 403) reloadMe();
+          if (err.status === 404 && onNotFound) onNotFound();
+        },
+        [notify, reloadMe]
+      );
+
+      const fetchAll = useCallback(async () => {
+        try {
+          const requests = [api.get("/roles", { params: { limit: 100 } })];
+          if (can(me, "permissions:read")) {
+            requests.push(api.get("/permissions"));
+          }
+          const responses = await Promise.all(requests);
+          setRoles(responses[0].data.data);
+          if (responses[1]) setCatalog(responses[1].data.data);
+        } catch (err) {
+          handleError(err);
+        }
+      }, [me, handleError]);
+
+      useEffect(() => {
+        fetchAll();
+      }, [fetchAll]);
+
+      const deleteRole = async (role) => {
+        if (!window.confirm(`Bạn có chắc muốn xóa vai trò "${role.name}"?`)) return;
+        try {
+          await api.delete(`/roles/${role.id}`);
+          notify("success", `Đã xóa vai trò ${role.name}.`);
+          await fetchAll();
+        } catch (err) {
+          handleError(err, fetchAll);
+        }
+      };
+
+      return (
+        <div>
+          <div className="toolbar">
+            {can(me, "roles:create") && (
+              <button className="primary" onClick={() => setEditing(null)}>
+                + Thêm vai trò
+              </button>
+            )}
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Tên (+ mô tả)</th>
+                  <th>Quyền</th>
+                  <th>Số quyền</th>
+                  <th>Người dùng</th>
+                  <th>Loại</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {roles.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" style={{ textAlign: "center" }}>
+                      Không có dữ liệu
+                    </td>
+                  </tr>
+                ) : (
+                  roles.map((r) => (
+                    <tr key={r.id}>
+                      <td>
+                        <code>{r.code}</code>
+                      </td>
+                      <td>
+                        <div>
+                          <strong>{r.name}</strong>
+                        </div>
+                        {r.description && <div className="muted">{r.description}</div>}
+                      </td>
+                      <td>
+                        {r.permissions.length === 0 ? (
+                          <span className="muted">Không có</span>
+                        ) : (
+                          r.permissions.map((p) => (
+                            <span key={p} className="badge">
+                              {p}
+                            </span>
+                          ))
+                        )}
+                      </td>
+                      <td>{r.permissions.length}</td>
+                      <td>{r.userCount}</td>
+                      <td>
+                        <span className={r.isSystem ? "badge system" : "badge"}>
+                          {r.isSystem ? "Hệ thống" : "Tùy chỉnh"}
+                        </span>
+                      </td>
+                      <td className="actions">
+                        {can(me, "roles:update") && (
+                          <button onClick={() => setEditing(r)}>Sửa</button>
+                        )}
+                        {can(me, "roles:delete") && !r.isSystem && (
+                          <button className="danger" onClick={() => deleteRole(r)}>
+                            Xóa
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {editing !== undefined && (
+            <RoleModal
+              role={editing}
+              catalog={catalog}
+              me={me}
+              notify={notify}
+              reloadMe={reloadMe}
+              onClose={() => setEditing(undefined)}
+              onSaved={() => {
+                setEditing(undefined);
+                fetchAll();
+              }}
+            />
+          )}
+        </div>
+      );
+    }
+
     function MyProfile({ me }) {
       return (
         <div className="profile-card">
@@ -993,6 +1329,9 @@
               </div>
               {current === "users" && (
                 <UsersPage me={me} notify={notify} reloadMe={loadMe} />
+              )}
+              {current === "roles" && (
+                <RolesPage me={me} notify={notify} reloadMe={loadMe} />
               )}
               {current === "me" && <MyProfile me={me} />}
             </>
