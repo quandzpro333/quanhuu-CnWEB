@@ -41,15 +41,16 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf _site
-          mkdir -p _site/assignment-6
+          mkdir -p _site/assignment-6 _site/assignment8-rbac
           shopt -s dotglob
           for item in *; do
             case "$item" in
-              ".git"|".github"|"assignment 6"|"_site") continue ;;
+              ".git"|".github"|"assignment 6"|"assignment8-rbac"|"_site") continue ;;
               *) cp -R "$item" _site/ ;;
             esac
           done
           cp -R "assignment 6/dist/." _site/assignment-6/
+          cp -R "assignment8-rbac/frontend/." _site/assignment8-rbac/
           touch _site/.nojekyll
 
       - name: Configure GitHub Pages
